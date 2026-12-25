@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which web pages will lose Google visibility next?</title>
+<meta name="claude:search" content="A research paper that tests whether a simple model can rank web pages by their risk of losing Google search impressions, compared with a hand-written rule and random picking, on later months of data. It has charts by month, methods, limits and a ranked action list.">
+<meta name="description" content="A capstone study on ranking web pages for review, tested on months the model had never seen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mute:light-dark(#4a5d73,#a9bccd);--sky:light-dark(#4fb3e8,#14557c);--on:light-dark(#0b1a2c,#f2f9fd);--soft:light-dark(#eaf5fc,#12263a);--hot:#ff7a1a;--mid:light-dark(#7d93a8,#7f97ac);--low:light-dark(#c3d0db,#41566b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.12;text-wrap:balance}
+h2{font-size:30px;margin:0 0 14px}h3{font-size:20px;margin:28px 0 6px}
+p,ul,ol{max-width:68ch;margin:0 0 16px}li{margin-bottom:6px}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}section{padding:52px 0}section.s{background:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0 18px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--low);vertical-align:top}
+th{font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+header{background:var(--sky);color:var(--on);padding:56px 0 48px}
+header h1{font-size:clamp(34px,6vw,54px);margin:0 0 12px;max-width:17ch}
+header .by{margin:0 0 34px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:820px}
+.k b{display:block;font:600 clamp(40px,8vw,72px)/1 Outfit,system-ui,sans-serif}.k span{display:block;margin-top:8px;font-size:15px;line-height:1.4}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+figure{margin:22px 0 8px}figcaption{color:var(--mute);font-size:15px;margin-top:12px;max-width:68ch}
+.m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}.m h3{margin:0 0 8px}
+.r{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:10px;font-size:15px;margin:7px 0}
+.r i{display:block;height:20px;background:var(--low)}.r .rule i{background:var(--mid)}.r .model i{background:var(--hot)}.r b{text-align:right;font-variant-numeric:tabular-nums}
+.t{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:220px}
+.t div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:15px}.t i{display:block;background:var(--mid)}.t .x i{background:var(--hot)}
+@media(max-width:760px){.g,.m{grid-template-columns:1fr;gap:18px}.k{gap:12px}.k span{font-size:13px}section{padding:38px 0}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Which web pages will lose Google visibility next?</h1>
+<p class="by">Abdulrahman Elbhiry, mechatronics engineering student. FlyRank Machine Learning Internship, December 2026.</p>
+<div class="k">
+<div><b>70%</b><span>of the pages my model listed really declined, on three months it had never seen</span></div>
+<div><b>64%</b><span>for a one-line rule written by hand</span></div>
+<div><b>58%</b><span>for picking pages at random</span></div>
+</div></div></header>
+
+<section><div class="w">
+<h2>Abstract</h2>
+<p>A content editor can review only a few pages each month, so which ones should come first? I used anonymized Google search data from FlyRank to rank pages by their risk of losing more than 20% of their impressions in the next month. I compared a logistic regression model with a simple hand-written rule and with random picking. In a first test on one snapshot, the model got 88% of its top 50 right, but on three later months it averaged 70%, against 64% for the rule and 58% for random picking. The ranking can support an editor's decision, but the lead over the simple rule is too small to call certain.</p>
+</div></section>
+
+<section class="s"><div class="w">
+<h2>The problem: too many pages, too little time</h2>
+<p>In maintenance engineering, nobody opens every machine to look for faults. You read the sensors and inspect the riskiest machine first. A large website has the same problem. Thousands of pages can lose visibility, and an editor has time for about 50.</p>
+<p>FlyRank works on this problem for its clients: deciding which pages to refresh before they fade. Reviewing a healthy page wastes time. Missing a falling one means losing readers without noticing. This study asks whether past search data can put the list in a better order.</p>
+</div></section>
+
+<section><div class="w">
+<h2>Data</h2>
+<div class="g"><div>
+<h3>Study A: one snapshot</h3>
+<p>The internship's starter dataset. After filtering, it has 18,010 pages from 30 clients, covering 90 days.</p>
+<h3>Study B: nine months</h3>
+<p>The full release, <code>v20260703</code>. I used daily search data from October 2025 to June 2026: 305,928 pages from 67 clients before filtering.</p>
+</div><div>
+<h3>What I left out, and why</h3>
+<ul>
+<li><strong>Website analytics.</strong> In the month I checked, March 2026, only 4.2% of rows had it.</li>
+<li><strong>Rows marked as having no search data.</strong> If a page had no search data for a whole month, I counted that month as zero impressions.</li>
+<li><strong>Pages under 100 impressions a month.</strong> Tiny pages move by chance.</li>
+<li><strong>Clients with fewer than 25 days of data</strong> in any month used.</li>
+</ul></div></div>
+<p>All client and page identities were replaced with codes before I received the data.</p>
+</div></section>
+
+<section class="s"><div class="w">
+<h2>Method</h2>
+<p>The question is always asked on the first day of a month. The model sees the two months before that day and nothing after it.</p>
+<div class="scroll"><table>
+<tr><th>Choice</th><th>What I did</th></tr>
+<tr><td>What counts as a decline</td><td>Daily impressions fall by more than 20% compared with the month before</td></tr>
+<tr><td>Simple rule (baseline)</td><td>If a page already lost more than 20%, review it. Biggest loss first</td></tr>
+<tr><td>Model</td><td>Logistic regression with 8 inputs: impressions in each of the two months, momentum, clicks, click rate, average position, days seen and page age</td></tr>
+<tr><td>Test in Study A</td><td>Five rounds, each tested on clients the model had not seen</td></tr>
+<tr><td>Test in Study B</td><td>Train on December to March, then test once on April, May and June. I fixed this design before seeing any test result</td></tr>
+<tr><td>The list</td><td>50 pages, at most 5 from one client</td></tr>
+</table></div>
+<h3>Why at most 5 pages per client?</h3>
+<p>Without the limit, 44 of the model's first 50 picks in Study A came from a single client. That list would be useless to everyone else.</p>
+<h3>Checking for leaks</h3>
+<p>A model can look brilliant because the answer slipped into its inputs. I tested for this by adding one column from the future on purpose. The score jumped to a perfect 1.0, so my test can catch a leak. I then removed the column.</p>
+</div></section>
+
+<section><div class="w">
+<h2>Results: the strong first score did not last</h2>
+<p>In Study A the model got 88% of its list right, the rule 70% and random picking 62%. Study B was the harder test: new months, not only new clients.</p>
+<figure><div class="m" id="c"></div>
+<figcaption><strong>Share of the 50 listed pages that really declined, by month.</strong> The model led in April and June. In May the simple rule was better.</figcaption></figure>
+<p>Over the three months the model was right on 105 of 150 pages and the rule on 96. With lists this short, a gap of 9 pages could be chance. Across all pages, the model's ordering was only slightly better than guessing: its AUC was between 0.54 and 0.59, where 0.5 is guessing and 1.0 is perfect.</p>
+<h3>What changed: far more pages started falling</h3>
+<figure><div class="t" id="d"></div>
+<figcaption><strong>Share of all pages that declined, by month.</strong> The model learned from the grey months, when 18% to 29% of pages declined. In the orange test months it was 52% to 66%.</figcaption></figure>
+<p>The model was trained in calmer conditions than it was tested in. That may explain part of the drop, but this data cannot show why so many pages started falling.</p>
+<h3>What the model paid attention to</h3>
+<p>Clicks carried the most weight. At similar impressions, pages that people clicked were observed to hold their visibility better. This is an association, not proof that more clicks protect a page.</p>
+</div></section>
+
+<section class="s"><div class="w">
+<h2>Limits</h2>
+<ul>
+<li><strong>It does not show that refreshing a page helps.</strong> I predicted declines. I did not test any fix.</li>
+<li><strong>It does not explain how Google ranks pages.</strong> I only see how often pages were shown and clicked.</li>
+<li><strong>A drop is not always a problem.</strong> Season, news and lower demand look the same in this data.</li>
+<li><strong>Three test months are few.</strong> A longer test could change the ranking of model and rule.</li>
+<li><strong>Clients that stopped being tracked are left out,</strong> including during the outcome month. Results apply to active clients.</li>
+<li><strong>Studies A and B are not identical tests.</strong> They use different pages, inputs and periods, so part of the fall from 88% to 70% may come from that.</li>
+</ul>
+</div></section>
+
+<section><div class="w">
+<h2>What I recommend, in order</h2>
+<ol>
+<li><strong>Start with the simple rule.</strong> It is free, anyone can read it, and it came close to the model.</li>
+<li><strong>Keep the limit of 5 pages per client.</strong> It costs little and makes the list useful to more teams.</li>
+<li><strong>Run the model next to the rule for several more months.</strong> Switch only if it keeps winning.</li>
+<li><strong>Retrain when conditions change.</strong> If the share of declining pages moves by more than 10 points, old patterns may no longer hold.</li>
+<li><strong>Let a person decide.</strong> Never delete, merge or rewrite pages automatically from this score.</li>
+</ol>
+<h3>What the editor does with each page</h3>
+<div class="scroll"><table>
+<tr><th>What the data shows</th><th>First action</th><th class="n">Pages in the Study A list</th></tr>
+<tr><td>Already lost more than 20% of impressions</td><td>Review for a refresh</td><td class="n">30</td></tr>
+<tr><td>Shown 1,000+ times, clicked less than 0.1%</td><td>Review title and description</td><td class="n">16</td></tr>
+<tr><td>High score, no clear sign</td><td>Monitor</td><td class="n">4</td></tr>
+</table></div>
+</div></section>
+
+<section class="s"><div class="w">
+<h2>Reproduce this work</h2>
+<p>The code and results are in <a href="https://github.com/AbdoElbhiry/flyrank-internship-ml">my GitHub repository</a>. Start with the <a href="https://github.com/AbdoElbhiry/flyrank-internship-ml/blob/main/work/notebooks/capstone.ipynb">capstone notebook</a>. The <a href="https://github.com/AbdoElbhiry/flyrank-internship-ml/tree/main/work/notebooks">weekly notebooks</a> show each step before it. Study A runs from the repository alone. Study B needs free access to the FlyRank dataset on Hugging Face.</p>
+<p>I used an AI assistant, Claude, to help write the code and the text.</p>
+<h2 style="margin-top:36px">Acknowledgments and data credit</h2>
+<p>Built on the FlyRank ML Internship dataset. Thank you to <a href="https://flyrank.ai">FlyRank</a> for the data and the program.</p>
+</div></section>
+<script>
+{
+const months=[["April",52,52,64],["May",57,76,72],["June",66,64,74]];
+document.getElementById("c").innerHTML=months.map(m=>`<div><h3>${m[0]}</h3>${["Random","Rule","Model"].map((n,i)=>`<div class="r"><span>${n}</span><span class="${n.toLowerCase()}"><i style="width:${m[i+1]}%"></i></span><b>${m[i+1]}%</b></div>`).join("")}</div>`).join("");
+const rate=[["Dec",29],["Jan",25],["Feb",18],["Mar",25],["Apr",52],["May",57],["Jun",66]];
+document.getElementById("d").innerHTML=rate.map((r,i)=>`<div class="${i>3?"x":""}"><b>${r[1]}%</b><i style="height:${r[1]*2.3}px"></i><span>${r[0]}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
