@@ -1,1 +1,1 @@
-PASTE-YOUR-DEPLOYED-PAPER-URL-HERE
+https://abdoelbhiry.github.io/flyrank-internship-ml/
